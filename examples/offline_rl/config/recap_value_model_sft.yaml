@@ -33,20 +33,62 @@ runner:
 
 data:
   # Must match Step 1's data.tag; loads meta/returns_{tag}.parquet (null = legacy meta/returns.parquet)
+  data_root: /home/jycw0046/mzp/playground/data/XS_quat_30d
   tag: null
 
   train_data_paths:
-    - dataset_path: "/path/to/sft_dataset"
-      type: "sft"
+    - dataset_path: XS_step_1_1109_R1_base_remain33_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R1_move_remain39_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R2_base_remain44_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R2_move_remain35_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R3_base_remain38_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R3_move_remain32_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R4_base_remain34_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R4_move_remain35_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R5_base_remain39_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R5_move_remain39_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R6_base_remain34_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R6_move_remain43_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R7_base_remain39_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R7_move_remain45_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1201_R1_base_remain80_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1201_R2_base_remain86_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1201_R3_base_remain92_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1202_R4_base_remain97_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1203_R5_base_remain95_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1203_R6_base_remain90_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1203_R7_base_remain92_rot6d
+      type: sft
       weight: 1.0
-      robot_type: "libero"
+      robot_type: "g2"
       model_type: "pi05"
 
-  eval_data_paths:
-    - dataset_path: "/path/to/eval_dataset"
-      max_samples: 10000
-      robot_type: "libero"
-      model_type: "pi05"
+  eval_data_paths: []
+  # eval_data_paths:
+  #   - dataset_path: "/path/to/eval_dataset"
+  #     max_samples: 10000
+  #     robot_type: "libero"
+  #     model_type: "pi05"
 
   train_num_workers: 8
   eval_num_workers: 4
@@ -59,7 +101,7 @@ data:
   normalize_to_minus_one_zero: true
   include_next_obs: false
   action_dim: 7
-  robot_type: "libero"
+  robot_type: "g2"
   model_type: "pi05"
   balance_weights: true
   seed: 42
@@ -76,9 +118,9 @@ actor:
 
   model:
     precision: bf16
-    siglip_path: "/path/to/siglip"
-    gemma3_path: "/path/to/gemma3"
-    tokenizer_path: "/path/to/gemma3"
+    siglip_path: "/home/jycw0046/mzp/playground/Pretrained_models/siglip2-so400m-patch14-224"
+    gemma3_path: "/home/jycw0046/mzp/playground/Pretrained_models/gemma-3-270m"
+    tokenizer_path: "/home/jycw0046/mzp/playground/Pretrained_models/gemma-3-270m"
     freeze_vlm: false
     action_dim: 7
     action_horizon: 10

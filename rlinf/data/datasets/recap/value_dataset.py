@@ -235,6 +235,27 @@ class ValueDataset(Dataset):
         self.max_samples = max_samples
         local_path = Path(dataset_path).absolute()
 
+        xs_g2 = robot_type.lower() in ("g2", "g2a", "g2_sft_success")
+        if xs_g2:
+            import inspect
+            from .xs_g2 import prompt_for, repack, returns_for
+            from lerobot.datasets.lerobot_dataset import CODEBASE_VERSION
+            if CODEBASE_VERSION != "v3.0" or not LeRobotDataset.__module__.startswith("lerobot.datasets."):
+                raise RuntimeError("XS requires LeRobot v3.0 on every worker")
+            logger.info("XS reader: %s", inspect.getfile(LeRobotDataset))
+            if tag is not None:
+                raise ValueError("XS adapter expects data.tag=null")
+            if not (local_path / "meta/info.json").is_file():
+                raise FileNotFoundError(local_path / "meta/info.json")
+            self._tasks = {0: prompt_for(local_path)}
+            self._sidecar, source = returns_for(
+                local_path, robot_type.lower() == "g2_sft_success", kwargs.get("gamma", 1.0)
+            )
+            self._transform = repack
+            logger.info("XS %s: %s, %s", local_path.name, source, self._tasks[0])
+            lo = min(float(row["return"].min()) for row in self._sidecar.values())
+            if return_min is None or return_max != 0 or return_min >= 0 or lo < return_min:
+                raise ValueError("Recompute the global XS range via xs_check.py")
         self.dataset_meta = LeRobotDatasetMetadata(local_path.name, root=local_path)
         if "action" in self.dataset_meta.features:
             action_key = "action"
@@ -251,12 +272,14 @@ class ValueDataset(Dataset):
         self._base = LeRobotDataset(
             local_path.name,
             root=local_path,
-            delta_timestamps=delta_timestamps,
+            delta_timestamps=None if xs_g2 else delta_timestamps,
             download_videos=False,
+            **({"video_backend": "pyav"} if xs_g2 else {}),
         )
         self._base.hf_dataset.set_transform(decode_image_struct_batch)
 
-        self._sidecar = load_returns_sidecar(local_path, tag)
+        if not xs_g2:
+            self._sidecar = load_returns_sidecar(local_path, tag)
         if self._sidecar is None:
             raise FileNotFoundError(
                 f"Returns sidecar not found for {dataset_path}. "
@@ -283,15 +306,16 @@ class ValueDataset(Dataset):
                 i for ep in sorted(selected) for i in range(ep_starts[ep], ep_ends[ep])
             ]
 
-        self._transform = self._build_transform(
-            robot_type=robot_type,
-            model_type=model_type,
-            action_dim=action_dim or 32,
-            default_prompt=default_prompt,
-        )
-        self._tasks = load_task_descriptions(local_path) or (
-            self.dataset_meta.tasks if hasattr(self.dataset_meta, "tasks") else None
-        )
+        if not xs_g2:
+            self._transform = self._build_transform(
+                robot_type=robot_type,
+                model_type=model_type,
+                action_dim=action_dim or 32,
+                default_prompt=default_prompt,
+            )
+            self._tasks = load_task_descriptions(local_path) or (
+                self.dataset_meta.tasks if hasattr(self.dataset_meta, "tasks") else None
+            )
         self._normalizer = (
             ReturnNormalizer(
                 return_min=return_min,

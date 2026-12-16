@@ -2,17 +2,59 @@
 #   bash examples/offline_rl/advantage_labeling/recap/process/run_compute_returns.sh recap_compute_returns
 
 data:
-  data_root: null
+  data_root: /home/jycw0046/mzp/playground/data/XS_quat_30d
   train_data_paths:
-    - dataset_path: /path/to/sft_dataset
+    - dataset_path: XS_step_1_1109_R1_base_remain33_rot6d
       type: sft
-    - dataset_path: /path/to/rollout_dataset
-      type: rollout
+    - dataset_path: XS_step_1_1109_R1_move_remain39_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R2_base_remain44_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R2_move_remain35_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R3_base_remain38_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R3_move_remain32_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R4_base_remain34_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R4_move_remain35_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R5_base_remain39_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R5_move_remain39_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R6_base_remain34_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R6_move_remain43_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R7_base_remain39_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1109_R7_move_remain45_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1201_R1_base_remain80_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1201_R2_base_remain86_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1201_R3_base_remain92_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1202_R4_base_remain97_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1203_R5_base_remain95_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1203_R6_base_remain90_rot6d
+      type: sft
+    - dataset_path: XS_step_1_1203_R7_base_remain92_rot6d
+      type: sft
+    # - dataset_path: /path/to/rollout_dataset
+    #   type: rollout
   # Must list every dataset in Step 2's data.eval_data_paths; otherwise Step 2
   # fails with "Returns sidecar not found". Use type: rollout if it has failures.
-  eval_data_paths:
-    - dataset_path: /path/to/eval_dataset
-      type: rollout
+  
+  eval_data_paths: []
+  # eval_data_paths:
+  #   - dataset_path: /path/to/eval_dataset
+  #     type: rollout
 
   dataset_type: "sft"
   gamma: 1.0

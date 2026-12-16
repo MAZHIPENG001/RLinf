@@ -1,0 +1,154 @@
+defaults:
+- model/recap_value_model@actor.model
+- hybrid_engines/fsdp@actor.fsdp_config
+- _self_
+- override hydra/job_logging: stdout
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  searchpath:
+  - file://${oc.env:REPO_PATH}/examples/offline_rl/config/
+cluster:
+  num_nodes: 1
+  component_placement:
+    actor,env,rollout: all
+runner:
+  task_type: sft
+  logger:
+    log_path: ../results
+    project_name: rlinf
+    experiment_name: value_sft
+    logger_backends:
+    - tensorboard
+  max_epochs: 30000
+  max_steps: 50000
+  val_check_interval: 500
+  save_interval: 1000
+data:
+  data_root: /home/jycw0046/mzp/playground/data/XS_quat_30d
+  tag: null
+  train_data_paths:
+  - dataset_path: XS_step_1_1109_R1_base_remain33_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R1_move_remain39_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R2_base_remain44_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R2_move_remain35_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R3_base_remain38_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R3_move_remain32_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R4_base_remain34_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R4_move_remain35_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R5_base_remain39_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R5_move_remain39_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R6_base_remain34_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R6_move_remain43_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R7_base_remain39_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1109_R7_move_remain45_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1201_R1_base_remain80_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1201_R2_base_remain86_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1201_R3_base_remain92_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1202_R4_base_remain97_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1203_R5_base_remain95_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1203_R6_base_remain90_rot6d
+    type: sft
+    robot_type: g2
+  - dataset_path: XS_step_1_1203_R7_base_remain92_rot6d
+    type: sft
+    weight: 1.0
+    robot_type: g2
+    model_type: pi05
+  eval_data_paths: []
+  train_num_workers: 8
+  eval_num_workers: 4
+  prefetch_factor: 4
+  persistent_workers: false
+  pin_memory: false
+  include_state: false
+  gamma: 1.0
+  action_horizon: 10
+  normalize_to_minus_one_zero: true
+  include_next_obs: false
+  action_dim: 20
+  robot_type: g2
+  model_type: pi05
+  balance_weights: true
+  seed: 42
+  return_min: -250.0
+  return_max: 0.0
+algorithm:
+  adv_type: gae
+actor:
+  group_name: ActorGroup
+  training_backend: fsdp
+  micro_batch_size: 8
+  global_batch_size: 8
+  seed: 0
+  model:
+    precision: bf16
+    siglip_path: /home/jycw0046/mzp/playground/Pretrained_models/siglip2-so400m-patch14-224
+    gemma3_path: /home/jycw0046/mzp/playground/Pretrained_models/gemma-3-270m
+    tokenizer_path: /home/jycw0046/mzp/playground/Pretrained_models/gemma-3-270m
+    freeze_vlm: false
+    action_dim: 7
+    action_horizon: 10
+  optim:
+    lr: 5.0e-05
+    value_lr: 0.0001
+    adam_beta1: 0.9
+    adam_beta2: 0.95
+    adam_eps: 1.0e-08
+    weight_decay: 1e-10
+    clip_grad: 1.0
+    lr_scheduler: constant
+    lr_warmup_steps: 500
+    total_training_steps: 8000
+  fsdp_config:
+    strategy: fsdp
+    sharding_strategy: no_shard
+    use_orig_params: false
+    gradient_checkpointing: false
+    mixed_precision:
+      param_dtype: ${actor.model.precision}
+      reduce_dtype: ${actor.model.precision}
+      buffer_dtype: ${actor.model.precision}
+reward:
+  use_reward_model: false
+critic:
+  use_critic_model: false
